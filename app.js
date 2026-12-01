@@ -1,0 +1,290 @@
+/* =========================================================================
+   Lógica del calendario. Normalmente no necesitas tocar este archivo.
+   ========================================================================= */
+(function () {
+  "use strict";
+
+  var TOTAL = 25;
+  var LS_KEY = "adviento:abiertos:v1";
+
+  /* Orden desordenado de las casillas, como en un calendario de verdad.
+     Si quieres que salgan del 1 al 25 en orden, borra este array y deja [].  */
+  var ORDEN = [7, 19, 3, 24, 11, 1, 16, 22, 5, 13, 9, 25, 2, 18, 6, 21, 14, 10, 23, 4, 17, 8, 20, 12, 15];
+
+  var MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
+               "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+  /* ---- Elementos ------------------------------------------------------- */
+  var $rejilla   = document.getElementById("rejilla");
+  var $contador  = document.getElementById("contador");
+  var $saludo    = document.getElementById("saludo");
+  var $pista     = document.getElementById("pista");
+  var $firmaPie  = document.getElementById("firmaPie");
+  var $velo      = document.getElementById("velo");
+  var $cerrar    = document.getElementById("cerrar");
+  var $foto      = document.getElementById("tarjetaFoto");
+  var $img       = document.getElementById("tarjetaImg");
+  var $dia       = document.getElementById("tarjetaDia");
+  var $titulo    = document.getElementById("tarjetaTitulo");
+  var $mensaje   = document.getElementById("tarjetaMensaje");
+  var $firma     = document.getElementById("tarjetaFirma");
+  var $aviso     = document.getElementById("aviso");
+
+  var ultimoFoco = null;
+  var timerAviso = null;
+
+  /* ---- Fecha ----------------------------------------------------------- */
+  /* Devuelve el número más alto que ya se puede abrir (0 = nada todavía). */
+  function diaDesbloqueado() {
+    var hoy = new Date();
+    var anio = hoy.getFullYear();
+    var mes = hoy.getMonth();   // 0 = enero, 11 = diciembre
+    var dia = hoy.getDate();
+
+    if (anio > CONFIG.anio) return TOTAL;   // ya pasó esa Navidad: todo abierto
+    if (anio < CONFIG.anio) return 0;       // falta un año o más
+    if (mes < 11) return 0;                 // aún no es diciembre
+    return Math.min(dia, TOTAL);            // diciembre del año correcto
+  }
+
+  function diasQueFaltan(n) {
+    var hoy = new Date();
+    var objetivo = new Date(CONFIG.anio, 11, n);
+    var a = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+    return Math.round((objetivo - a) / 86400000);
+  }
+
+  /* ---- Memoria de lo ya abierto ---------------------------------------- */
+  function leerAbiertos() {
+    try {
+      var guardado = JSON.parse(localStorage.getItem(LS_KEY));
+      return Array.isArray(guardado) ? guardado : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function guardarAbierto(n) {
+    var lista = leerAbiertos();
+    if (lista.indexOf(n) === -1) {
+      lista.push(n);
+      try { localStorage.setItem(LS_KEY, JSON.stringify(lista)); } catch (e) {}
+    }
+  }
+
+  /* ---- Avisos ---------------------------------------------------------- */
+  function avisar(texto) {
+    $aviso.textContent = texto;
+    $aviso.classList.add("visible");
+    clearTimeout(timerAviso);
+    timerAviso = setTimeout(function () {
+      $aviso.classList.remove("visible");
+    }, 3200);
+  }
+
+  /* ---- Construir la rejilla -------------------------------------------- */
+  function ordenValido() {
+    if (!ORDEN || ORDEN.length !== TOTAL) return false;
+    for (var i = 1; i <= TOTAL; i++) {
+      if (ORDEN.indexOf(i) === -1) return false;
+    }
+    return true;
+  }
+
+  function pintar() {
+    var limite = diaDesbloqueado();
+    var abiertos = leerAbiertos();
+    var secuencia = ordenValido() ? ORDEN : null;
+
+    if (!secuencia) {
+      secuencia = [];
+      for (var k = 1; k <= TOTAL; k++) secuencia.push(k);
+    }
+
+    $rejilla.innerHTML = "";
+
+    secuencia.forEach(function (n) {
+      var abierta = abiertos.indexOf(n) !== -1;
+      var puedeAbrir = n <= limite;
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "puerta";
+      btn.dataset.dia = String(n);
+
+      if (!puedeAbrir) {
+        btn.classList.add("bloqueada");
+        btn.setAttribute("aria-label", "Día " + n + " de diciembre, todavía cerrado");
+      } else if (abierta) {
+        btn.classList.add("abierta");
+        btn.setAttribute("aria-label", "Día " + n + " de diciembre, ya abierto. Volver a verlo");
+      } else {
+        btn.setAttribute("aria-label", "Día " + n + " de diciembre, ábrelo");
+      }
+
+      /* La casilla de hoy, si todavía no se ha abierto, brilla. */
+      if (n === limite && !abierta && puedeAbrir) btn.classList.add("hoy");
+
+      btn.innerHTML =
+        '<span class="etiqueta">Hoy</span>' +
+        n +
+        '<span class="marca">✦</span>';
+
+      btn.addEventListener("click", function () {
+        if (!puedeAbrir) {
+          btn.classList.remove("sacudir");
+          void btn.offsetWidth;
+          btn.classList.add("sacudir");
+          var faltan = diasQueFaltan(n);
+          avisar(faltan === 1
+            ? "Paciencia, el día " + n + " se abre mañana ❄"
+            : "Todavía no — faltan " + faltan + " días para el " + n + " de diciembre ❄");
+          return;
+        }
+        abrir(n);
+      });
+
+      $rejilla.appendChild(btn);
+    });
+
+    actualizarTextos(limite, abiertos.length);
+  }
+
+  function actualizarTextos(limite, cuantosAbiertos) {
+    $saludo.textContent = CONFIG.paraQuien
+      ? CONFIG.paraQuien + ", una sorpresa para cada día hasta Navidad."
+      : "Una sorpresa para cada día hasta Navidad.";
+
+    $firmaPie.textContent = CONFIG.firma ? "Hecho con amor por " + CONFIG.firma : "";
+
+    if (limite === 0) {
+      var hoy = new Date();
+      $contador.textContent = "El calendario abre el 1 de diciembre";
+      $pista.textContent = "Hoy es " + hoy.getDate() + " de " + MESES[hoy.getMonth()] +
+        ". Vuelve el 1 de diciembre y se abrirá la primera casilla.";
+      return;
+    }
+
+    $contador.textContent = cuantosAbiertos + " de " + TOTAL + " abiertos";
+
+    var pendientes = limite - cuantosAbiertos;
+    if (pendientes > 0) {
+      $pista.textContent = pendientes === 1
+        ? "Tienes una casilla sin abrir. Las demás puedes volver a verlas cuando quieras."
+        : "Tienes " + pendientes + " casillas sin abrir. Las ya abiertas puedes volver a verlas cuando quieras.";
+    } else if (limite < TOTAL) {
+      $pista.textContent = "Ya viste todo lo de hoy. Mañana se abre el día " + (limite + 1) +
+        " — las casillas anteriores siguen aquí para releerlas.";
+    } else {
+      $pista.textContent = "Lo abriste todo. Feliz Navidad — vuelve a cualquier día cuando quieras ❤";
+    }
+  }
+
+  /* ---- Abrir una casilla ----------------------------------------------- */
+  function abrir(n) {
+    var datos = DIAS[n] || {};
+    var yaEstaba = leerAbiertos().indexOf(n) !== -1;
+
+    guardarAbierto(n);
+    ultimoFoco = document.activeElement;
+
+    $dia.textContent = n + " de diciembre";
+    $titulo.textContent = datos.titulo || "";
+
+    /* Mensaje: cada párrafo separado por salto de línea. */
+    $mensaje.innerHTML = "";
+    var texto = (datos.mensaje || "").trim();
+    if (texto) {
+      texto.split(/\n+/).forEach(function (parrafo) {
+        var p = document.createElement("p");
+        p.textContent = parrafo.trim();
+        $mensaje.appendChild(p);
+      });
+    } else {
+      var vacio = document.createElement("p");
+      vacio.className = "vacio";
+      vacio.textContent = "(Aquí falta el mensaje de este día.)";
+      $mensaje.appendChild(vacio);
+    }
+
+    /* Foto, si hay. Si el enlace falla, la tarjeta se queda sin foto. */
+    if (datos.foto) {
+      $img.alt = datos.titulo || ("Foto del " + n + " de diciembre");
+      $img.onerror = function () { $foto.hidden = true; };
+      $img.src = datos.foto;
+      $foto.hidden = false;
+    } else {
+      $img.removeAttribute("src");
+      $foto.hidden = true;
+    }
+
+    if (CONFIG.firma) {
+      $firma.textContent = "— " + CONFIG.firma;
+      $firma.hidden = false;
+    } else {
+      $firma.hidden = true;
+    }
+
+    $velo.hidden = false;
+    document.body.style.overflow = "hidden";
+    $cerrar.focus();
+
+    if (!yaEstaba) pintar();   // refresca contador y estado de la casilla
+  }
+
+  function cerrarTarjeta() {
+    $velo.hidden = true;
+    document.body.style.overflow = "";
+    $img.onerror = null;
+    if (ultimoFoco && document.contains(ultimoFoco)) {
+      ultimoFoco.focus();
+    } else {
+      var hoyBtn = $rejilla.querySelector(".hoy") || $rejilla.querySelector(".puerta");
+      if (hoyBtn) hoyBtn.focus();
+    }
+  }
+
+  $cerrar.addEventListener("click", cerrarTarjeta);
+  $velo.addEventListener("click", function (e) {
+    if (e.target === $velo) cerrarTarjeta();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !$velo.hidden) cerrarTarjeta();
+  });
+
+  /* ---- Nieve ----------------------------------------------------------- */
+  function nevar() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var capa = document.getElementById("nieve");
+    var copos = window.innerWidth < 600 ? 28 : 55;
+    var formas = ["❄", "❅", "❆", "·"];
+    var html = "";
+
+    for (var i = 0; i < copos; i++) {
+      var tam = (Math.random() * 10 + 6).toFixed(1);
+      var dur = (Math.random() * 12 + 9).toFixed(1);
+      var dem = (Math.random() * -22).toFixed(1);
+      var izq = (Math.random() * 100).toFixed(2);
+      var der = (Math.random() * 120 - 60).toFixed(0);
+      var op  = (Math.random() * 0.45 + 0.25).toFixed(2);
+      html += '<span class="copo" style="left:' + izq + 'vw;font-size:' + tam +
+              'px;opacity:' + op + ';animation-duration:' + dur +
+              's;animation-delay:' + dem + 's;--deriva:' + der + 'px">' +
+              formas[i % formas.length] + '</span>';
+    }
+    capa.innerHTML = html;
+  }
+
+  /* ---- Arranque -------------------------------------------------------- */
+  pintar();
+  nevar();
+
+  /* Si la pestaña queda abierta y cambia el día, se actualiza al volver. */
+  var diaVisto = diaDesbloqueado();
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible" && diaDesbloqueado() !== diaVisto) {
+      diaVisto = diaDesbloqueado();
+      pintar();
+    }
+  });
+})();
