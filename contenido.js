@@ -36,7 +36,7 @@ const CONFIG = {
 const DIAS = {
   // Foto sugerida: la más linda que tengas de los dos juntos.
   1: {
-    titulo: "Bienvenida a diciembre",
+    titulo: "Bienvenida a diciembre AMORCITOOOOOO!! ❤️❤️❤️❤️❤️",
     mensaje: "Te hice esto.\nVeinticinco días, y detrás de cada uno algo que quería decirte sin que se perdiera en un chat.\nNo puedes abrirlos todos de golpe — cada día se abre el suyo, como los calendarios de verdad. Pero lo que ya abriste se queda aquí para siempre, por si un día lo necesitas.\nNos vemos mañana.",
     foto: "",
   },
