@@ -82,6 +82,31 @@
     }, 3200);
   }
 
+  /* Mo\u00f1o. En SVG porque a punta de border-radius sal\u00eda un bigote. */
+  function lazoSVG() {
+    return '<svg class="mono" viewBox="0 0 100 48" aria-hidden="true">' +
+      '<path class="aro" d="M50,38 C34,42 10,40 5,28 C1,17 16,9 30,16 C40,21 47,30 50,38 Z"/>' +
+      '<path class="aro" d="M50,38 C66,42 90,40 95,28 C99,17 84,9 70,16 C60,21 53,30 50,38 Z"/>' +
+      '<rect class="nudo" x="41" y="32" width="18" height="14" rx="5.5"/>' +
+    '</svg>';
+  }
+
+  /* ---- Piezas del regalo ----------------------------------------------- */
+  /* Seis chispas que salen disparadas en abanico al abrir la caja. */
+  function chispasHTML() {
+    var html = '<span class="chispas">';
+    for (var i = 0; i < 6; i++) {
+      var ang = -62 + i * 25;                 // abanico hacia arriba
+      var dist = 1.5 + (i % 3) * 0.45;        // en rem, para que no sean iguales
+      html += '<span class="chispa" style="--ang:' + ang + 'deg;--dist:' + dist + 'rem"></span>';
+    }
+    return html + '</span>';
+  }
+
+  function sinMovimiento() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
   /* ---- Construir la rejilla -------------------------------------------- */
   function ordenValido() {
     if (!ORDEN || ORDEN.length !== TOTAL) return false;
@@ -125,10 +150,21 @@
       /* La casilla de hoy, si todavía no se ha abierto, brilla. */
       if (n === limite && !abierta && puedeAbrir) btn.classList.add("hoy");
 
+      /* Inclinación mínima y papel de regalo, fijos por día: el mismo
+         regalo se ve siempre igual, pero la rejilla no parece un cuadriculado. */
+      btn.dataset.papel = String(n % 5);
+      btn.style.setProperty("--giro", (((n * 37) % 7) - 3) * 0.55 + "deg");
+
       btn.innerHTML =
         '<span class="etiqueta">Hoy</span>' +
-        n +
-        '<span class="marca">✦</span>';
+        '<span class="caja">' +
+          '<span class="destello"></span>' +
+          '<span class="cuerpo"><span class="num">' + n + '</span></span>' +
+          '<span class="tapa"><span class="lazo">' + lazoSVG() + '</span></span>' +
+          chispasHTML() +
+          (puedeAbrir ? '<span class="marca">\u2726</span>'
+                      : '<span class="candado">\ud83d\udd12</span>') +
+        '</span>';
 
       btn.addEventListener("click", function () {
         if (!puedeAbrir) {
@@ -137,11 +173,17 @@
           btn.classList.add("sacudir");
           var faltan = diasQueFaltan(n);
           avisar(faltan === 1
-            ? "Paciencia, el día " + n + " se abre mañana ❄"
-            : "Todavía no — faltan " + faltan + " días para el " + n + " de diciembre ❄");
+            ? "Paciencia, el regalo del " + n + " se abre ma\u00f1ana \u2744"
+            : "Todav\u00eda no \u2014 faltan " + faltan + " d\u00edas para el " + n + " de diciembre \u2744");
           return;
         }
-        abrir(n);
+
+        /* Si ya estaba abierto, no repetimos el show: va directo. */
+        if (abierta || sinMovimiento()) { abrir(n); return; }
+
+        /* Primera vez: la tapa sale volando y la tarjeta aparece despu\u00e9s. */
+        btn.classList.add("abriendo");
+        setTimeout(function () { abrir(n); }, 430);
       });
 
       $rejilla.appendChild(btn);
@@ -254,7 +296,7 @@
 
   /* ---- Nieve ----------------------------------------------------------- */
   function nevar() {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (sinMovimiento()) return;
     var capa = document.getElementById("nieve");
     var copos = window.innerWidth < 600 ? 28 : 55;
     var formas = ["❄", "❅", "❆", "·"];
@@ -278,6 +320,22 @@
   /* ---- Arranque -------------------------------------------------------- */
   pintar();
   nevar();
+
+  /* Como los regalos est\u00e1n desordenados, el de hoy puede quedar en una fila
+     de abajo. Si no se ve al cargar, lo traemos al centro de la pantalla. */
+  (function irAlDeHoy() {
+    var hoyBtn = $rejilla.querySelector(".hoy");
+    if (!hoyBtn) return;
+    var caja = hoyBtn.getBoundingClientRect();
+    var visible = caja.top >= 0 && caja.bottom <= window.innerHeight;
+    if (visible) return;
+    setTimeout(function () {
+      hoyBtn.scrollIntoView({
+        block: "center",
+        behavior: sinMovimiento() ? "auto" : "smooth"
+      });
+    }, 420);
+  })();
 
   /* Si la pestaña queda abierta y cambia el día, se actualiza al volver. */
   var diaVisto = diaDesbloqueado();

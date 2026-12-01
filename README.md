@@ -142,5 +142,5 @@ push final**. Si no, ella verá las 25 casillas abiertas desde el primer día.
 |---|---|
 | `contenido.js` | **Lo único que editas:** mensajes, fotos y ajustes |
 | `index.html` | Estructura de la página |
-| `estilos.css` | Diseño (colores, tipografías, nieve) |
+| `estilos.css` | Diseño: regalos, moños, nieve y la animación de apertura |
 | `app.js` | Lógica: fechas, candados, memoria de lo abierto |

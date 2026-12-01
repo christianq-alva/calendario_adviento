@@ -1,261 +1,341 @@
-/* ===== Base ============================================================= */
+/* =========================================================================
+   Calendario de Adviento — diseño
+   ========================================================================= */
 :root{
-  --noche:#0b1a16;
-  --noche-2:#102620;
-  --pino:#14352b;
-  --pino-claro:#1b4638;
-  --vino:#7d1f28;
+  --noche:#0a1713;
   --oro:#e3c188;
-  --oro-claro:#f5e4bf;
+  --oro-claro:#f7e8c6;
   --crema:#f7f1e6;
-  --tenue:rgba(247,241,230,.62);
-  --borde:rgba(227,193,136,.28);
-  --sombra:0 18px 44px rgba(0,0,0,.45);
+  --tenue:rgba(247,241,230,.6);
+  --borde:rgba(227,193,136,.26);
+  --sombra:0 22px 56px rgba(0,0,0,.5);
   --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
   --sans:"Jost",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
 
 *{box-sizing:border-box}
-
 html,body{margin:0;padding:0}
 
 body{
   min-height:100vh;
-  font-family:var(--sans);
-  font-weight:300;
+  font-family:var(--sans);font-weight:300;
   color:var(--crema);
   background:
-    radial-gradient(1100px 620px at 50% -10%, #1d4536 0%, transparent 62%),
-    radial-gradient(760px 520px at 12% 108%, #22241f 0%, transparent 60%),
-    linear-gradient(180deg,#0b1a16 0%,#081310 100%);
+    radial-gradient(1200px 680px at 50% -12%, #1e4536 0%, transparent 60%),
+    linear-gradient(180deg,#0c1d18 0%,#07120f 100%);
   background-attachment:fixed;
   overflow-x:hidden;
 }
 
 /* ===== Nieve ============================================================ */
 .nieve{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.copo{
-  position:absolute;top:-6vh;
-  color:#fff;opacity:.75;
-  animation:caer linear infinite;
-  will-change:transform;
-}
+.copo{position:absolute;top:-6vh;color:#fff;animation:caer linear infinite;will-change:transform}
 @keyframes caer{
-  0%{transform:translate3d(0,-10vh,0) rotate(0deg)}
+  0%{transform:translate3d(0,-10vh,0) rotate(0)}
   100%{transform:translate3d(var(--deriva,14px),112vh,0) rotate(220deg)}
 }
 
 /* ===== Portada ========================================================== */
-.portada{
-  position:relative;z-index:1;
-  text-align:center;
-  padding:clamp(2.6rem,7vw,5rem) 1.25rem 1.5rem;
-}
-.eyebrow{
-  margin:0 0 .5rem;
-  font-size:.74rem;letter-spacing:.42em;text-transform:uppercase;
-  color:var(--oro);opacity:.8;
-}
+.portada{position:relative;z-index:1;text-align:center;padding:clamp(2.6rem,7vw,5rem) 1.25rem 2rem}
+.eyebrow{margin:0 0 .55rem;font-size:.72rem;letter-spacing:.44em;text-transform:uppercase;color:var(--oro);opacity:.75}
 .portada h1{
-  margin:0;
-  font-family:var(--serif);font-weight:600;
-  font-size:clamp(2.2rem,7.5vw,4rem);
-  line-height:1.04;
+  margin:0;font-family:var(--serif);font-weight:600;
+  font-size:clamp(2.2rem,7.5vw,4.1rem);line-height:1.03;
   background:linear-gradient(180deg,var(--oro-claro),var(--oro));
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 .saludo{
-  margin:.9rem auto 0;max-width:34rem;
+  margin:.95rem auto 0;max-width:34rem;
   font-family:var(--serif);font-style:italic;
-  font-size:clamp(1.05rem,3.4vw,1.4rem);
-  color:var(--crema);opacity:.9;
+  font-size:clamp(1.05rem,3.4vw,1.42rem);opacity:.9;
 }
-.contador{
-  margin:1.3rem 0 0;
-  font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;
-  color:var(--tenue);
-}
+.contador{margin:1.4rem 0 0;font-size:.76rem;letter-spacing:.2em;text-transform:uppercase;color:var(--tenue)}
 
-/* ===== Rejilla de puertas =============================================== */
+/* ===== Rejilla ========================================================== */
 main{position:relative;z-index:1;padding:0 clamp(.9rem,3.5vw,2rem) 1rem}
 .rejilla{
-  display:grid;
-  grid-template-columns:repeat(5,minmax(0,1fr));
-  gap:clamp(.5rem,1.6vw,1rem);
-  max-width:60rem;margin:0 auto;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:clamp(.35rem,1.3vw,.8rem);
+  max-width:62rem;margin:0 auto;
 }
 @media (max-width:760px){.rejilla{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (max-width:460px){.rejilla{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:440px){.rejilla{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
+/* ===== El regalo ======================================================== */
 .puerta{
   position:relative;
   aspect-ratio:1/1;
-  display:flex;align-items:center;justify-content:center;
-  border:1px solid var(--borde);
-  border-radius:14px;
-  background:
-    linear-gradient(145deg,rgba(27,70,56,.95),rgba(16,38,32,.95));
-  color:var(--oro-claro);
-  font-family:var(--serif);font-weight:600;
-  font-size:clamp(1.3rem,4.2vw,2.1rem);
+  display:flex;align-items:flex-end;justify-content:center;
+  padding:23% 7% 5%;
+  background:none;border:none;
   cursor:pointer;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 6px 16px rgba(0,0,0,.3);
-  transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
   -webkit-tap-highlight-color:transparent;
+  transform:rotate(var(--giro,0deg));
+  transition:transform .22s cubic-bezier(.2,.9,.3,1.3);
 }
-.puerta::after{
-  content:"";position:absolute;inset:5px;
-  border:1px solid rgba(227,193,136,.14);border-radius:9px;
-  pointer-events:none;
-}
-.puerta:hover,.puerta:focus-visible{
-  transform:translateY(-3px);
-  border-color:rgba(227,193,136,.6);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.1), 0 12px 26px rgba(0,0,0,.42);
-  outline:none;
+.puerta:focus-visible{outline:none}
+.puerta:focus-visible .caja{
+  box-shadow:0 0 0 2px var(--oro-claro), 0 0 0 6px rgba(227,193,136,.22);
+  border-radius:9px;
 }
 
-/* Día de hoy, aún sin abrir */
-.puerta.hoy{
-  background:linear-gradient(145deg,#8f2531,#5d1620);
-  border-color:var(--oro);
-  animation:latir 2.6s ease-in-out infinite;
+/* Papeles de regalo: 5 variantes que se van alternando */
+/* --num va sobre la CINTA, no sobre el papel: por eso se decide con ella. */
+.puerta[data-papel="0"]{--papel-a:#8f2733;--papel-b:#5e141d;--cinta:#e8cd96;--cinta-b:#c9a765;--num:#4a1c15}
+.puerta[data-papel="1"]{--papel-a:#1f5342;--papel-b:#103026;--cinta:#e8cd96;--cinta-b:#c9a765;--num:#1b3a2e}
+.puerta[data-papel="2"]{--papel-a:#e8d7b0;--papel-b:#c9b486;--cinta:#962a36;--cinta-b:#6b1b24;--num:#fbeed2}
+.puerta[data-papel="3"]{--papel-a:#28405e;--papel-b:#152539;--cinta:#e8cd96;--cinta-b:#c9a765;--num:#1a2b40}
+.puerta[data-papel="4"]{--papel-a:#5d3a5e;--papel-b:#38203a;--cinta:#e8cd96;--cinta-b:#c9a765;--num:#3a203c}
+
+.caja{
+  position:relative;
+  width:100%;aspect-ratio:1/.94;
+  transition:box-shadow .2s;
 }
+
+/* --- cuerpo de la caja --- */
+.cuerpo{
+  position:absolute;left:0;right:0;top:21%;bottom:0;
+  border-radius:3px 3px 8px 8px;
+  background:linear-gradient(150deg,var(--papel-a),var(--papel-b));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.14),
+    inset -8px 0 14px -8px rgba(0,0,0,.4),
+    0 8px 18px rgba(0,0,0,.4);
+  overflow:hidden;
+}
+/* cinta vertical del cuerpo */
+.cuerpo::before{
+  content:"";position:absolute;left:50%;top:0;bottom:0;
+  width:32%;transform:translateX(-50%);
+  background:linear-gradient(90deg,var(--cinta-b),var(--cinta) 38%,var(--cinta) 62%,var(--cinta-b));
+}
+/* brillo diagonal del papel */
+.cuerpo::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(115deg,transparent 36%,rgba(255,255,255,.1) 48%,transparent 58%);
+}
+
+.num{
+  position:absolute;inset:0;z-index:2;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-weight:600;
+  font-size:clamp(1.15rem,3.8vw,2rem);
+  color:var(--num);
+  text-shadow:0 1px 1px rgba(255,255,255,.22);
+}
+
+/* --- tapa --- */
+.tapa{
+  position:absolute;left:-5%;right:-5%;top:0;height:25%;
+  border-radius:5px 5px 3px 3px;
+  background:linear-gradient(150deg,var(--papel-a),var(--papel-b));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.2),
+    0 3px 7px rgba(0,0,0,.35);
+  transform-origin:50% 100%;
+  transition:transform .22s cubic-bezier(.2,.9,.3,1.3);
+}
+.tapa::before{
+  content:"";position:absolute;left:50%;top:0;bottom:0;
+  width:29%;transform:translateX(-50%);
+  background:linear-gradient(90deg,var(--cinta-b),var(--cinta) 38%,var(--cinta) 62%,var(--cinta-b));
+}
+
+/* --- moño --- */
+.lazo{position:absolute;left:50%;top:-104%;width:82%;height:128%;transform:translateX(-50%);pointer-events:none}
+.mono{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.mono .aro{fill:var(--cinta);stroke:var(--cinta-b);stroke-width:2}
+.mono .nudo{fill:var(--cinta-b)}
+
+/* ===== Estados ========================================================== */
+.puerta:hover{transform:rotate(var(--giro,0deg)) translateY(-5px)}
+.puerta:hover .tapa,
+.puerta:focus-visible .tapa{transform:translateY(-11%) rotate(-2.5deg)}
+
+/* Hoy: resplandor dorado y moño que se mueve */
+.puerta.hoy .caja{filter:drop-shadow(0 0 13px rgba(227,193,136,.55))}
+.puerta.hoy .lazo{animation:moño 2.4s ease-in-out infinite}
 .puerta.hoy .etiqueta{display:block}
-@keyframes latir{
-  0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 0 rgba(227,193,136,.42)}
-  50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 11px rgba(227,193,136,0)}
+@keyframes moño{
+  0%,100%{transform:translateX(-50%) rotate(0) scale(1)}
+  50%{transform:translateX(-50%) rotate(-5deg) scale(1.07)}
 }
 .etiqueta{
   display:none;
-  position:absolute;top:-.55rem;left:50%;transform:translateX(-50%);
-  padding:.14rem .5rem;
-  background:var(--oro);color:#3a1a12;
-  border-radius:99px;
+  position:absolute;top:.1rem;left:50%;transform:translateX(-50%);
+  z-index:4;padding:.12rem .48rem;
+  background:var(--oro);color:#3a1a12;border-radius:99px;
   font-family:var(--sans);font-weight:500;
-  font-size:.56rem;letter-spacing:.16em;text-transform:uppercase;
-  white-space:nowrap;
+  font-size:.54rem;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;
+  box-shadow:0 2px 8px rgba(0,0,0,.4);
 }
 
-/* Ya abierta */
-.puerta.abierta{
-  background:linear-gradient(145deg,rgba(247,241,230,.12),rgba(247,241,230,.04));
-  border-color:rgba(227,193,136,.45);
-  color:var(--oro);
+/* Ya abierto: la tapa quedó apoyada de lado, el papel apagado */
+.puerta.abierta{opacity:.74}
+.puerta.abierta .tapa{
+  transform:translate(-14%,-26%) rotate(-19deg);
+  box-shadow:0 5px 12px rgba(0,0,0,.4);
 }
+.puerta.abierta .cuerpo{filter:saturate(.5) brightness(.82)}
+.puerta.abierta .num{opacity:.7}
+.puerta.abierta:hover{opacity:1}
 .puerta.abierta .marca{opacity:1}
 .marca{
-  position:absolute;bottom:.34rem;right:.44rem;
-  font-size:.72rem;opacity:0;transition:opacity .2s;
+  position:absolute;z-index:3;right:9%;bottom:7%;
+  font-size:.74rem;color:var(--oro-claro);
+  text-shadow:0 1px 4px rgba(0,0,0,.6);
+  opacity:0;transition:opacity .2s;
 }
 
-/* Bloqueada */
-.puerta.bloqueada{
-  background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.015));
-  border-color:rgba(247,241,230,.1);
-  color:rgba(247,241,230,.3);
-  cursor:not-allowed;
+/* Bloqueado: papel gris y candado */
+.puerta.bloqueada{cursor:not-allowed;--papel-a:#2d3734;--papel-b:#1b2220;--cinta:#4a544f;--cinta-b:#39413d}
+.puerta.bloqueada .num{color:rgba(247,241,230,.34);text-shadow:none}
+.puerta.bloqueada .lazo{opacity:.5}
+.puerta.bloqueada:hover{transform:rotate(var(--giro,0deg))}
+.puerta.bloqueada:hover .tapa{transform:none}
+.puerta.bloqueada .candado{
+  position:absolute;z-index:3;right:8%;bottom:6%;
+  font-size:.66rem;opacity:.42;
 }
-.puerta.bloqueada:hover{transform:none;border-color:rgba(247,241,230,.18);box-shadow:none}
-.puerta.bloqueada::before{
-  content:"🔒";
-  position:absolute;bottom:.3rem;right:.42rem;
-  font-size:.6rem;opacity:.5;
-}
-.puerta.sacudir{animation:sacudir .42s}
+.puerta.sacudir{animation:sacudir .45s}
 @keyframes sacudir{
-  10%,90%{transform:translateX(-2px)}
-  30%,70%{transform:translateX(4px)}
-  50%{transform:translateX(-4px)}
+  10%,90%{transform:rotate(var(--giro,0deg)) translateX(-2px)}
+  30%,70%{transform:rotate(var(--giro,0deg)) translateX(4px)}
+  50%{transform:rotate(var(--giro,0deg)) translateX(-4px)}
 }
 
-.pista{
-  max-width:34rem;margin:2rem auto 0;
-  text-align:center;font-size:.86rem;line-height:1.7;
-  color:var(--tenue);
+/* ===== LA ANIMACIÓN DE ABRIR ============================================ */
+.puerta.abriendo{pointer-events:none;z-index:5}
+.puerta.abriendo .tapa{animation:tapa-vuela .62s cubic-bezier(.3,-.4,.5,1) forwards}
+.puerta.abriendo .cuerpo{animation:caja-rebota .62s cubic-bezier(.3,.9,.3,1.2)}
+.puerta.abriendo .num{animation:num-sale .5s ease forwards}
+.puerta.abriendo .destello{animation:destello .6s ease-out forwards}
+.puerta.abriendo .chispa{animation:chispa .64s cubic-bezier(.2,.7,.3,1) forwards}
+
+@keyframes tapa-vuela{
+  0%{transform:none;opacity:1}
+  18%{transform:translateY(6%) scaleX(1.05)}
+  48%{transform:translateY(-120%) rotate(-16deg)}
+  100%{transform:translateY(-230%) rotate(-42deg);opacity:0}
 }
+@keyframes caja-rebota{
+  0%,14%{transform:none}
+  30%{transform:scale(1.1,.86)}
+  52%{transform:scale(.95,1.08)}
+  74%{transform:scale(1.03,.98)}
+  100%{transform:none}
+}
+@keyframes num-sale{
+  0%,25%{transform:none;opacity:1}
+  100%{transform:translateY(-46%) scale(1.5);opacity:0}
+}
+
+/* resplandor que sale de dentro de la caja */
+.destello{
+  position:absolute;left:50%;top:34%;z-index:1;
+  width:150%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.2);
+  border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,247,224,.95) 0%,rgba(227,193,136,.55) 34%,transparent 68%);
+}
+@keyframes destello{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}
+  28%{opacity:1;transform:translate(-50%,-50%) scale(.95)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(2.1)}
+}
+
+/* chispas que salen disparadas */
+.chispas{position:absolute;left:50%;top:30%;z-index:4;width:0;height:0;pointer-events:none}
+.chispa{
+  position:absolute;left:0;top:0;
+  width:.34rem;height:.34rem;margin:-.17rem;
+  border-radius:50%;
+  background:var(--oro-claro);
+  box-shadow:0 0 6px rgba(255,240,205,.9);
+  opacity:0;
+}
+@keyframes chispa{
+  0%{opacity:0;transform:rotate(var(--ang)) translateY(0) scale(.5)}
+  22%{opacity:1}
+  100%{opacity:0;transform:rotate(var(--ang)) translateY(calc(-1 * var(--dist))) scale(.25)}
+}
+
+.pista{max-width:34rem;margin:2.4rem auto 0;text-align:center;font-size:.86rem;line-height:1.7;color:var(--tenue)}
 
 /* ===== Pie ============================================================== */
-.pie{
-  position:relative;z-index:1;
-  padding:2.6rem 1rem 2.4rem;text-align:center;
-}
-.pie p{
-  margin:0;font-family:var(--serif);font-style:italic;
-  font-size:1rem;color:rgba(227,193,136,.6);
-}
+.pie{position:relative;z-index:1;padding:2.8rem 1rem 2.6rem;text-align:center}
+.pie p{margin:0;font-family:var(--serif);font-style:italic;font-size:1rem;color:rgba(227,193,136,.58)}
 
 /* ===== Tarjeta del día ================================================== */
 .velo{
   position:fixed;inset:0;z-index:50;
   display:flex;align-items:center;justify-content:center;
   padding:clamp(.75rem,3vw,2rem);
-  background:rgba(4,10,8,.78);
-  backdrop-filter:blur(7px);
-  -webkit-backdrop-filter:blur(7px);
-  animation:aparecer .22s ease;
+  background:rgba(4,10,8,.8);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  animation:aparecer .26s ease;
 }
 .velo[hidden]{display:none}
 @keyframes aparecer{from{opacity:0}to{opacity:1}}
 
 .tarjeta{
   position:relative;
-  width:min(44rem,100%);
-  max-height:92vh;overflow:auto;
+  width:min(44rem,100%);max-height:92vh;overflow:auto;
   display:flex;flex-direction:column;
   border:1px solid var(--borde);border-radius:18px;
-  background:linear-gradient(170deg,#143329,#0d211c 55%,#121a15);
+  background:linear-gradient(170deg,#163a2e,#0d211c 55%,#121a15);
   box-shadow:var(--sombra);
-  animation:subir .3s cubic-bezier(.2,.8,.3,1);
+  animation:desenvolver .46s cubic-bezier(.16,.9,.3,1.04);
   overscroll-behavior:contain;
 }
-@keyframes subir{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+/* la tarjeta sale de la caja: pequeña y abajo, crece hacia arriba */
+@keyframes desenvolver{
+  0%{opacity:0;transform:translateY(42px) scale(.82) rotate(-1.4deg)}
+  55%{opacity:1}
+  100%{opacity:1;transform:none}
+}
 
 .cerrar{
   position:absolute;top:.5rem;right:.6rem;z-index:2;
-  width:2.2rem;height:2.2rem;
-  display:grid;place-items:center;
+  width:2.2rem;height:2.2rem;display:grid;place-items:center;
   border:none;border-radius:50%;
-  background:rgba(8,16,13,.6);color:var(--crema);
+  background:rgba(8,16,13,.62);color:var(--crema);
   font-size:1.5rem;line-height:1;cursor:pointer;
-  transition:background .15s, transform .15s;
+  transition:background .15s,transform .15s;
 }
-.cerrar:hover{background:rgba(8,16,13,.9);transform:rotate(90deg)}
+.cerrar:hover{background:rgba(8,16,13,.92);transform:rotate(90deg)}
+.cerrar:focus-visible{outline:2px solid var(--oro-claro);outline-offset:2px}
 
-.tarjeta-foto{background:#081310}
+.tarjeta-foto{background:#081310;position:relative}
 .tarjeta-foto[hidden]{display:none}
-.tarjeta-foto img{
-  display:block;width:100%;max-height:58vh;object-fit:cover;
-  border-radius:17px 17px 0 0;
+.tarjeta-foto img{display:block;width:100%;max-height:58vh;object-fit:cover;border-radius:17px 17px 0 0}
+/* cinta dorada cruzando la foto, como el envoltorio que acaba de abrir */
+.tarjeta-foto::after{
+  content:"";position:absolute;inset:auto 0 0 0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--oro),transparent);
+  opacity:.5;
 }
 
-.tarjeta-texto{padding:clamp(1.3rem,4vw,2.3rem)}
+.tarjeta-texto{padding:clamp(1.3rem,4vw,2.4rem)}
 .tarjeta-dia{
-  display:inline-block;margin-bottom:.8rem;
-  padding:.22rem .68rem;
+  display:inline-block;margin-bottom:.85rem;padding:.22rem .7rem;
   border:1px solid var(--borde);border-radius:99px;
-  font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;
-  color:var(--oro);
+  font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--oro);
 }
 .tarjeta-texto h2{
-  margin:0 0 .9rem;
+  margin:0 0 .95rem;
   font-family:var(--serif);font-weight:600;
-  font-size:clamp(1.5rem,4.6vw,2.2rem);line-height:1.15;
+  font-size:clamp(1.5rem,4.6vw,2.25rem);line-height:1.14;
   color:var(--oro-claro);
 }
 .tarjeta-texto h2:empty{display:none}
-.tarjeta-mensaje p{
-  margin:0 0 .95rem;
-  font-size:clamp(1rem,2.6vw,1.1rem);line-height:1.78;
-  color:var(--crema);
-}
+.tarjeta-mensaje p{margin:0 0 .95rem;font-size:clamp(1rem,2.6vw,1.1rem);line-height:1.78}
 .tarjeta-mensaje p:last-child{margin-bottom:0}
 .tarjeta-mensaje .vacio{font-style:italic;color:var(--tenue)}
 .tarjeta-firma{
-  margin:1.6rem 0 0;padding-top:1.1rem;
+  margin:1.7rem 0 0;padding-top:1.1rem;
   border-top:1px solid rgba(227,193,136,.16);
-  font-family:var(--serif);font-style:italic;font-size:1.05rem;
-  color:rgba(227,193,136,.8);
+  font-family:var(--serif);font-style:italic;font-size:1.05rem;color:rgba(227,193,136,.78);
 }
 .tarjeta-firma[hidden]{display:none}
 
@@ -263,16 +343,16 @@ main{position:relative;z-index:1;padding:0 clamp(.9rem,3.5vw,2rem) 1rem}
 .aviso{
   position:fixed;left:50%;bottom:1.6rem;z-index:60;
   transform:translate(-50%,160%);
-  max-width:calc(100vw - 2rem);
-  padding:.72rem 1.15rem;
+  max-width:calc(100vw - 2rem);padding:.72rem 1.15rem;
   border:1px solid var(--borde);border-radius:99px;
-  background:rgba(10,24,19,.96);
-  box-shadow:0 10px 30px rgba(0,0,0,.5);
-  font-size:.86rem;color:var(--crema);text-align:center;
-  transition:transform .32s cubic-bezier(.2,.8,.3,1);
+  background:rgba(10,24,19,.96);box-shadow:0 10px 30px rgba(0,0,0,.5);
+  font-size:.86rem;text-align:center;transition:transform .32s cubic-bezier(.2,.8,.3,1);
 }
 .aviso.visible{transform:translate(-50%,0)}
 
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  *,*::before,*::after{
+    animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important;
+  }
 }
