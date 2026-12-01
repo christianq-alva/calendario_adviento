@@ -55,8 +55,8 @@ body{
 main{position:relative;z-index:1;padding:0 clamp(.9rem,3.5vw,2rem) 1rem}
 .rejilla{
   display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
-  gap:clamp(.35rem,1.3vw,.8rem);
-  max-width:62rem;margin:0 auto;
+  gap:clamp(.5rem,1.5vw,.95rem);
+  max-width:64rem;margin:0 auto;
 }
 @media (max-width:760px){.rejilla{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:440px){.rejilla{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -64,81 +64,76 @@ main{position:relative;z-index:1;padding:0 clamp(.9rem,3.5vw,2rem) 1rem}
 /* ===== El regalo ======================================================== */
 .puerta{
   position:relative;
-  aspect-ratio:1/1;
-  display:flex;align-items:flex-end;justify-content:center;
-  padding:23% 7% 5%;
-  background:none;border:none;
-  cursor:pointer;
+  aspect-ratio:1/1.14;
+  display:flex;align-items:flex-end;justify-content:center;  /* todos apoyados abajo */
+  padding:20% 7% 4%;
+  background:none;border:none;cursor:pointer;
   -webkit-tap-highlight-color:transparent;
   transform:rotate(var(--giro,0deg));
   transition:transform .22s cubic-bezier(.2,.9,.3,1.3);
 }
 .puerta:focus-visible{outline:none}
-.puerta:focus-visible .caja{
-  box-shadow:0 0 0 2px var(--oro-claro), 0 0 0 6px rgba(227,193,136,.22);
-  border-radius:9px;
-}
+.puerta:focus-visible .caja{box-shadow:0 0 0 2px var(--oro-claro),0 0 0 6px rgba(227,193,136,.22);border-radius:9px}
 
-/* Papeles de regalo: 5 variantes que se van alternando */
+/* --- ocho papeles de regalo --- */
 /* --num va sobre la CINTA, no sobre el papel: por eso se decide con ella. */
-.puerta[data-papel="0"]{--papel-a:#8f2733;--papel-b:#5e141d;--cinta:#e8cd96;--cinta-b:#c9a765;--num:#4a1c15}
-.puerta[data-papel="1"]{--papel-a:#1f5342;--papel-b:#103026;--cinta:#e8cd96;--cinta-b:#c9a765;--num:#1b3a2e}
-.puerta[data-papel="2"]{--papel-a:#e8d7b0;--papel-b:#c9b486;--cinta:#962a36;--cinta-b:#6b1b24;--num:#fbeed2}
-.puerta[data-papel="3"]{--papel-a:#28405e;--papel-b:#152539;--cinta:#e8cd96;--cinta-b:#c9a765;--num:#1a2b40}
-.puerta[data-papel="4"]{--papel-a:#5d3a5e;--papel-b:#38203a;--cinta:#e8cd96;--cinta-b:#c9a765;--num:#3a203c}
+.puerta[data-papel="0"]{--papel-a:#9b2b37;--papel-b:#5e141d;--cinta:#e8cd96;--cinta-b:#c9a765;--num:#4a1c15}
+.puerta[data-papel="1"]{--papel-a:#1f5342;--papel-b:#0f2f25;--cinta:#e8cd96;--cinta-b:#c9a765;--num:#1b3a2e}
+.puerta[data-papel="2"]{--papel-a:#ecdcb8;--papel-b:#c9b486;--cinta:#962a36;--cinta-b:#6b1b24;--num:#fbeed2}
+.puerta[data-papel="3"]{--papel-a:#2a4668;--papel-b:#152539;--cinta:#e8cd96;--cinta-b:#c9a765;--num:#1a2b40}
+.puerta[data-papel="4"]{--papel-a:#64406a;--papel-b:#38203a;--cinta:#e8cd96;--cinta-b:#c9a765;--num:#3a203c}
+.puerta[data-papel="5"]{--papel-a:#1c6b68;--papel-b:#0d3a39;--cinta:#f0d9a8;--cinta-b:#cdab6d;--num:#123c3b}
+.puerta[data-papel="6"]{--papel-a:#c96a3e;--papel-b:#8a3f22;--cinta:#2d4a3c;--cinta-b:#1a2f26;--num:#ecdcb8}
+.puerta[data-papel="7"]{--papel-a:#b9b3a4;--papel-b:#827c6f;--cinta:#7d2430;--cinta-b:#551720;--num:#f5e6cf}
 
-.caja{
-  position:relative;
-  width:100%;aspect-ratio:1/.94;
-  transition:box-shadow .2s;
-}
+/* --- cuatro tamaños: alto, mediano, bajo y ancho, y pequeño --- */
+.caja{position:relative;width:100%;aspect-ratio:1/.95;transition:box-shadow .2s}
+.puerta[data-tam="0"] .caja{width:100%;aspect-ratio:1/.95}
+.puerta[data-tam="1"] .caja{width:88%;aspect-ratio:1/.82}
+.puerta[data-tam="2"] .caja{width:100%;aspect-ratio:1/.66}
+.puerta[data-tam="3"] .caja{width:74%;aspect-ratio:1/.88}
 
-/* --- cuerpo de la caja --- */
+/* --- cuerpo --- */
 .cuerpo{
-  position:absolute;left:0;right:0;top:21%;bottom:0;
+  position:absolute;left:0;right:0;top:21%;bottom:0;z-index:2;
   border-radius:3px 3px 8px 8px;
   background:linear-gradient(150deg,var(--papel-a),var(--papel-b));
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.14),
-    inset -8px 0 14px -8px rgba(0,0,0,.4),
-    0 8px 18px rgba(0,0,0,.4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset -8px 0 14px -8px rgba(0,0,0,.4),0 8px 18px rgba(0,0,0,.4);
   overflow:hidden;
 }
-/* cinta vertical del cuerpo */
 .cuerpo::before{
-  content:"";position:absolute;left:50%;top:0;bottom:0;
-  width:32%;transform:translateX(-50%);
+  content:"";position:absolute;left:50%;top:0;bottom:0;width:32%;transform:translateX(-50%);
   background:linear-gradient(90deg,var(--cinta-b),var(--cinta) 38%,var(--cinta) 62%,var(--cinta-b));
 }
-/* brillo diagonal del papel */
 .cuerpo::after{
   content:"";position:absolute;inset:0;
   background:linear-gradient(115deg,transparent 36%,rgba(255,255,255,.1) 48%,transparent 58%);
 }
-
 .num{
-  position:absolute;inset:0;z-index:2;
-  display:flex;align-items:center;justify-content:center;
-  font-family:var(--serif);font-weight:600;
-  font-size:clamp(1.15rem,3.8vw,2rem);
-  color:var(--num);
-  text-shadow:0 1px 1px rgba(255,255,255,.22);
+  position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-weight:600;font-size:clamp(1.1rem,3.6vw,1.9rem);
+  color:var(--num);text-shadow:0 1px 1px rgba(255,255,255,.22);
+}
+
+/* --- luz que se escapa por la rendija de la tapa --- */
+.luz{
+  position:absolute;left:9%;right:9%;top:20%;height:5%;z-index:3;
+  transform-origin:50% 0;transform:scaleY(.2);opacity:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,250,232,.95),rgba(255,228,165,.32) 55%,transparent);
+  filter:blur(1.5px);
 }
 
 /* --- tapa --- */
 .tapa{
-  position:absolute;left:-5%;right:-5%;top:0;height:25%;
+  position:absolute;left:-5%;right:-5%;top:0;height:25%;z-index:4;
   border-radius:5px 5px 3px 3px;
   background:linear-gradient(150deg,var(--papel-a),var(--papel-b));
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.2),
-    0 3px 7px rgba(0,0,0,.35);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 3px 7px rgba(0,0,0,.35);
   transform-origin:50% 100%;
   transition:transform .22s cubic-bezier(.2,.9,.3,1.3);
 }
 .tapa::before{
-  content:"";position:absolute;left:50%;top:0;bottom:0;
-  width:29%;transform:translateX(-50%);
+  content:"";position:absolute;left:50%;top:0;bottom:0;width:29%;transform:translateX(-50%);
   background:linear-gradient(90deg,var(--cinta-b),var(--cinta) 38%,var(--cinta) 62%,var(--cinta-b));
 }
 
@@ -150,54 +145,41 @@ main{position:relative;z-index:1;padding:0 clamp(.9rem,3.5vw,2rem) 1rem}
 
 /* ===== Estados ========================================================== */
 .puerta:hover{transform:rotate(var(--giro,0deg)) translateY(-5px)}
-.puerta:hover .tapa,
-.puerta:focus-visible .tapa{transform:translateY(-11%) rotate(-2.5deg)}
+.puerta:hover .tapa,.puerta:focus-visible .tapa{transform:translateY(-11%) rotate(-2.5deg)}
 
-/* Hoy: resplandor dorado y moño que se mueve */
-.puerta.hoy .caja{filter:drop-shadow(0 0 13px rgba(227,193,136,.55))}
-.puerta.hoy .lazo{animation:moño 2.4s ease-in-out infinite}
+.puerta.hoy .caja{filter:drop-shadow(0 0 14px rgba(227,193,136,.6))}
+.puerta.hoy .lazo{animation:mono-late 2.4s ease-in-out infinite}
 .puerta.hoy .etiqueta{display:block}
-@keyframes moño{
+@keyframes mono-late{
   0%,100%{transform:translateX(-50%) rotate(0) scale(1)}
   50%{transform:translateX(-50%) rotate(-5deg) scale(1.07)}
 }
 .etiqueta{
-  display:none;
-  position:absolute;top:.1rem;left:50%;transform:translateX(-50%);
-  z-index:4;padding:.12rem .48rem;
+  display:none;position:absolute;top:.1rem;left:50%;transform:translateX(-50%);
+  z-index:7;padding:.12rem .48rem;
   background:var(--oro);color:#3a1a12;border-radius:99px;
-  font-family:var(--sans);font-weight:500;
-  font-size:.54rem;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;
-  box-shadow:0 2px 8px rgba(0,0,0,.4);
+  font-family:var(--sans);font-weight:500;font-size:.54rem;letter-spacing:.16em;
+  text-transform:uppercase;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.4);
 }
 
-/* Ya abierto: la tapa quedó apoyada de lado, el papel apagado */
-.puerta.abierta{opacity:.74}
-.puerta.abierta .tapa{
-  transform:translate(-14%,-26%) rotate(-19deg);
-  box-shadow:0 5px 12px rgba(0,0,0,.4);
-}
-.puerta.abierta .cuerpo{filter:saturate(.5) brightness(.82)}
-.puerta.abierta .num{opacity:.7}
-.puerta.abierta:hover{opacity:1}
-.puerta.abierta .marca{opacity:1}
-.marca{
-  position:absolute;z-index:3;right:9%;bottom:7%;
-  font-size:.74rem;color:var(--oro-claro);
-  text-shadow:0 1px 4px rgba(0,0,0,.6);
-  opacity:0;transition:opacity .2s;
-}
-
-/* Bloqueado: papel gris y candado */
-.puerta.bloqueada{cursor:not-allowed;--papel-a:#2d3734;--papel-b:#1b2220;--cinta:#4a544f;--cinta-b:#39413d}
-.puerta.bloqueada .num{color:rgba(247,241,230,.34);text-shadow:none}
-.puerta.bloqueada .lazo{opacity:.5}
+/* Cerrado: CONSERVA su color, solo se apaga. Nada de gris plano. */
+.puerta.bloqueada{cursor:not-allowed}
+.puerta.bloqueada .caja{filter:saturate(.6) brightness(.52)}
 .puerta.bloqueada:hover{transform:rotate(var(--giro,0deg))}
 .puerta.bloqueada:hover .tapa{transform:none}
-.puerta.bloqueada .candado{
-  position:absolute;z-index:3;right:8%;bottom:6%;
-  font-size:.66rem;opacity:.42;
+.puerta.bloqueada .candado{position:absolute;z-index:6;right:7%;bottom:5%;font-size:.66rem;opacity:.75}
+
+/* Ya abierto: la tapa quedó apoyada de lado */
+.puerta.abierta .caja{filter:saturate(.8) brightness(.88)}
+.puerta.abierta .tapa{transform:translate(-14%,-26%) rotate(-19deg);box-shadow:0 5px 12px rgba(0,0,0,.4)}
+.puerta.abierta .num{opacity:.7}
+.puerta.abierta .marca{opacity:1}
+.puerta.abierta:hover .caja{filter:none}
+.marca{
+  position:absolute;z-index:6;right:8%;bottom:6%;font-size:.74rem;color:var(--oro-claro);
+  text-shadow:0 1px 4px rgba(0,0,0,.6);opacity:0;transition:opacity .2s;
 }
+
 .puerta.sacudir{animation:sacudir .45s}
 @keyframes sacudir{
   10%,90%{transform:rotate(var(--giro,0deg)) translateX(-2px)}
@@ -205,59 +187,86 @@ main{position:relative;z-index:1;padding:0 clamp(.9rem,3.5vw,2rem) 1rem}
   50%{transform:rotate(var(--giro,0deg)) translateX(-4px)}
 }
 
-/* ===== LA ANIMACIÓN DE ABRIR ============================================ */
-.puerta.abriendo{pointer-events:none;z-index:5}
-.puerta.abriendo .tapa{animation:tapa-vuela .62s cubic-bezier(.3,-.4,.5,1) forwards}
-.puerta.abriendo .cuerpo{animation:caja-rebota .62s cubic-bezier(.3,.9,.3,1.2)}
-.puerta.abriendo .num{animation:num-sale .5s ease forwards}
-.puerta.abriendo .destello{animation:destello .6s ease-out forwards}
-.puerta.abriendo .chispa{animation:chispa .64s cubic-bezier(.2,.7,.3,1) forwards}
+/* ===== LA APERTURA: 3 segundos ==========================================
+   0.0-0.5s  el regalo se sacude, algo quiere salir
+   0.5-1.4s  la tapa lo intenta dos veces y vuelve a caer; se escapa luz
+   1.4-2.1s  cede, se levanta de lado y sale disparada (aquí entra el confeti)
+   2.1-2.6s  estalla el resplandor y el numero se desvanece
+   2.55s     aparece la tarjeta
+   ====================================================================== */
+.puerta.abriendo{pointer-events:none;z-index:8}
+.puerta.abriendo .caja{animation:caja-tiembla 3s ease-in-out}
+.puerta.abriendo .tapa{animation:tapa-abre 3s cubic-bezier(.33,.08,.3,1) forwards}
+.puerta.abriendo .cuerpo{animation:cuerpo-late 3s ease-in-out}
+.puerta.abriendo .luz{animation:luz-crece 3s ease-in-out forwards}
+.puerta.abriendo .destello{animation:destello 3s ease-out forwards}
+.puerta.abriendo .num{animation:num-sale 3s ease forwards}
+.puerta.abriendo .lazo{animation:none}
 
-@keyframes tapa-vuela{
-  0%{transform:none;opacity:1}
-  18%{transform:translateY(6%) scaleX(1.05)}
-  48%{transform:translateY(-120%) rotate(-16deg)}
-  100%{transform:translateY(-230%) rotate(-42deg);opacity:0}
+@keyframes caja-tiembla{
+  0%,5%{transform:none}
+  7%{transform:translateX(-1.6%) rotate(-.7deg)}
+  9%{transform:translateX(1.6%) rotate(.7deg)}
+  11%{transform:translateX(-1.4%) rotate(-.6deg)}
+  13%{transform:translateX(1.2%) rotate(.5deg)}
+  15%,29%{transform:none}
+  31%{transform:translateX(-2.2%) rotate(-1deg)}
+  33%{transform:translateX(2.2%) rotate(1deg)}
+  35%{transform:translateX(-1.8%) rotate(-.8deg)}
+  37%{transform:translateX(1.4%) rotate(.6deg)}
+  39%,100%{transform:none}
 }
-@keyframes caja-rebota{
-  0%,14%{transform:none}
-  30%{transform:scale(1.1,.86)}
-  52%{transform:scale(.95,1.08)}
-  74%{transform:scale(1.03,.98)}
+@keyframes tapa-abre{
+  0%,6%{transform:none;opacity:1}
+  13%{transform:translateY(-8%) rotate(-1.6deg)}      /* primer intento */
+  18%{transform:translateY(-1%) rotate(.4deg)}
+  22%{transform:none}
+  34%{transform:translateY(-15%) rotate(2.4deg)}      /* segundo intento */
+  40%{transform:translateY(-5%) rotate(-.8deg)}
+  45%{transform:translateY(-2%)}
+  58%{transform:translateY(-38%) rotate(-8deg)}       /* cede */
+  64%{transform:translateY(-30%) rotate(-5deg)}
+  72%{transform:translateY(-110%) rotate(-19deg)}     /* sale disparada */
+  /* La opacidad se mantiene en 1 hasta aqu\u00ed a prop\u00f3sito: sin este paso
+     interpola desde el 6%% y la tapa vuela medio transparente. */
+  86%{opacity:1;transform:translateY(-230%) rotate(-40deg)}
+  100%{transform:translateY(-320%) rotate(-58deg);opacity:0}
+}
+@keyframes luz-crece{
+  0%,9%{opacity:0;transform:scaleY(.2)}
+  14%{opacity:.45;transform:scaleY(.6)}
+  20%{opacity:.08;transform:scaleY(.3)}
+  35%{opacity:.6;transform:scaleY(1)}
+  43%{opacity:.2;transform:scaleY(.5)}
+  60%{opacity:.85;transform:scaleY(1.8)}
+  76%{opacity:.4;transform:scaleY(2.4)}
+  100%{opacity:0;transform:scaleY(2.8)}
+}
+@keyframes cuerpo-late{
+  0%,52%{transform:none}
+  59%{transform:scale(1.07,.93)}
+  67%{transform:scale(.97,1.05)}
+  75%{transform:scale(1.02,.99)}
   100%{transform:none}
 }
 @keyframes num-sale{
-  0%,25%{transform:none;opacity:1}
-  100%{transform:translateY(-46%) scale(1.5);opacity:0}
+  0%,54%{opacity:1;transform:none}
+  76%{opacity:0;transform:translateY(-42%) scale(1.45)}
+  100%{opacity:0}
 }
-
-/* resplandor que sale de dentro de la caja */
+/* z-index 1 = por DETRAS del cuerpo (z-index 2). Encima tapaba la tapa
+   justo en el momento en que se levanta, que es lo que hay que ver. */
 .destello{
-  position:absolute;left:50%;top:34%;z-index:1;
-  width:150%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.2);
+  position:absolute;left:50%;top:38%;z-index:1;
+  width:135%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.2);
   border-radius:50%;opacity:0;pointer-events:none;
-  background:radial-gradient(circle,rgba(255,247,224,.95) 0%,rgba(227,193,136,.55) 34%,transparent 68%);
+  background:radial-gradient(circle,rgba(255,250,232,.95) 0%,rgba(227,193,136,.5) 36%,transparent 68%);
 }
 @keyframes destello{
-  0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}
-  28%{opacity:1;transform:translate(-50%,-50%) scale(.95)}
-  100%{opacity:0;transform:translate(-50%,-50%) scale(2.1)}
-}
-
-/* chispas que salen disparadas */
-.chispas{position:absolute;left:50%;top:30%;z-index:4;width:0;height:0;pointer-events:none}
-.chispa{
-  position:absolute;left:0;top:0;
-  width:.34rem;height:.34rem;margin:-.17rem;
-  border-radius:50%;
-  background:var(--oro-claro);
-  box-shadow:0 0 6px rgba(255,240,205,.9);
-  opacity:0;
-}
-@keyframes chispa{
-  0%{opacity:0;transform:rotate(var(--ang)) translateY(0) scale(.5)}
-  22%{opacity:1}
-  100%{opacity:0;transform:rotate(var(--ang)) translateY(calc(-1 * var(--dist))) scale(.25)}
+  0%,56%{opacity:0;transform:translate(-50%,-50%) scale(.3)}
+  71%{opacity:.9;transform:translate(-50%,-50%) scale(1)}
+  86%{opacity:.5;transform:translate(-50%,-50%) scale(1.5)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(2)}
 }
 
 .pista{max-width:34rem;margin:2.4rem auto 0;text-align:center;font-size:.86rem;line-height:1.7;color:var(--tenue)}

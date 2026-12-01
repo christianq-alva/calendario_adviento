@@ -11,6 +11,13 @@
      Si quieres que salgan del 1 al 25 en orden, borra este array y deja [].  */
   var ORDEN = [7, 19, 3, 24, 11, 1, 16, 22, 5, 13, 9, 25, 2, 18, 6, 21, 14, 10, 23, 4, 17, 8, 20, 12, 15];
 
+  /* Tama\u00f1o de cada regalo (0 alto, 1 mediano, 2 bajo y ancho, 3 peque\u00f1o).
+     Tabla fija y deliberadamente irregular: con n %% 4 se repet\u00eda cada cuatro
+     casillas y la rejilla volv\u00eda a parecer un patr\u00f3n. */
+  var TAMANOS = [1, 3, 0, 2, 1, 0, 3, 1, 2, 0,
+                 1, 2, 3, 0, 1, 3, 2, 0, 1, 2,
+                 0, 3, 1, 2, 0];
+
   var MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
                "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
@@ -92,15 +99,40 @@
   }
 
   /* ---- Piezas del regalo ----------------------------------------------- */
-  /* Seis chispas que salen disparadas en abanico al abrir la caja. */
-  function chispasHTML() {
-    var html = '<span class="chispas">';
-    for (var i = 0; i < 6; i++) {
-      var ang = -62 + i * 25;                 // abanico hacia arriba
-      var dist = 1.5 + (i % 3) * 0.45;        // en rem, para que no sean iguales
-      html += '<span class="chispa" style="--ang:' + ang + 'deg;--dist:' + dist + 'rem"></span>';
-    }
-    return html + '</span>';
+  /* Mo\u00f1o. En SVG porque a punta de border-radius sal\u00eda un bigote. */
+  function lazoSVG() {
+    return '<svg class="mono" viewBox="0 0 100 48" aria-hidden="true">' +
+      '<path class="aro" d="M50,38 C34,42 10,40 5,28 C1,17 16,9 30,16 C40,21 47,30 50,38 Z"/>' +
+      '<path class="aro" d="M50,38 C66,42 90,40 95,28 C99,17 84,9 70,16 C60,21 53,30 50,38 Z"/>' +
+      '<rect class="nudo" x="41" y="32" width="18" height="14" rx="5.5"/>' +
+    '</svg>';
+  }
+
+  /* Confeti con canvas-confetti (vendor/confetti.js). Si la librer\u00eda no
+     cargara por lo que sea, la apertura sigue funcionando igual. */
+  function lanzarConfeti(btn) {
+    if (typeof window.confetti !== "function" || sinMovimiento()) return;
+
+    var r = btn.getBoundingClientRect();
+    var x = (r.left + r.width / 2) / window.innerWidth;
+    var y = (r.top + r.height * 0.42) / window.innerHeight;
+    var colores = ["#e8cd96", "#f7e8c6", "#9b2b37", "#1f5342", "#ecdcb8", "#c96a3e"];
+
+    /* Primer chorro: sale de la caja hacia arriba. */
+    window.confetti({
+      particleCount: 85, spread: 62, startVelocity: 46, decay: .92,
+      gravity: .95, scalar: .95, ticks: 200,
+      origin: { x: x, y: y }, colors: colores, disableForReducedMotion: true
+    });
+
+    /* Segundo, m\u00e1s abierto y m\u00e1s lento, para que no se apague de golpe. */
+    setTimeout(function () {
+      window.confetti({
+        particleCount: 45, spread: 120, startVelocity: 26, decay: .9,
+        gravity: .8, scalar: .72, ticks: 190,
+        origin: { x: x, y: y }, colors: colores, disableForReducedMotion: true
+      });
+    }, 260);
   }
 
   function sinMovimiento() {
@@ -128,7 +160,7 @@
 
     $rejilla.innerHTML = "";
 
-    secuencia.forEach(function (n) {
+    secuencia.forEach(function (n, idx) {
       var abierta = abiertos.indexOf(n) !== -1;
       var puedeAbrir = n <= limite;
 
@@ -152,7 +184,10 @@
 
       /* Inclinación mínima y papel de regalo, fijos por día: el mismo
          regalo se ve siempre igual, pero la rejilla no parece un cuadriculado. */
-      btn.dataset.papel = String(n % 5);
+      /* El papel se elige por POSICION en la rejilla, no por d\u00eda: as\u00ed dos
+         regalos vecinos nunca acaban con el mismo color. */
+      btn.dataset.papel = String(idx % 8);
+      btn.dataset.tam = String(TAMANOS[n - 1]);
       btn.style.setProperty("--giro", (((n * 37) % 7) - 3) * 0.55 + "deg");
 
       btn.innerHTML =
@@ -160,8 +195,8 @@
         '<span class="caja">' +
           '<span class="destello"></span>' +
           '<span class="cuerpo"><span class="num">' + n + '</span></span>' +
+          '<span class="luz"></span>' +
           '<span class="tapa"><span class="lazo">' + lazoSVG() + '</span></span>' +
-          chispasHTML() +
           (puedeAbrir ? '<span class="marca">\u2726</span>'
                       : '<span class="candado">\ud83d\udd12</span>') +
         '</span>';
@@ -181,9 +216,10 @@
         /* Si ya estaba abierto, no repetimos el show: va directo. */
         if (abierta || sinMovimiento()) { abrir(n); return; }
 
-        /* Primera vez: la tapa sale volando y la tarjeta aparece despu\u00e9s. */
+        /* Primera vez: 3 segundos de apertura antes de la tarjeta. */
         btn.classList.add("abriendo");
-        setTimeout(function () { abrir(n); }, 430);
+        setTimeout(function () { lanzarConfeti(btn); }, 1700);  /* al saltar la tapa */
+        setTimeout(function () { abrir(n); }, 2550);
       });
 
       $rejilla.appendChild(btn);

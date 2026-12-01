@@ -126,6 +126,32 @@ push final**. Si no, ella verá las 25 casillas abiertas desde el primer día.
 
 ---
 
+## Volver a ver la animación
+
+Al hacer clic, el regalo tarda **3 segundos** en abrirse: se sacude, la tapa lo
+intenta dos veces y vuelve a caer, se escapa un hilo de luz por la rendija, y a
+la tercera salta y sale disparada con el moño puesto mientras estalla el confeti.
+
+**Un regalo ya abierto NO repite la animación** — va directo a la tarjeta. Es a
+propósito: tres segundos cada vez que quiere releer algo se haría pesado.
+
+Por eso, si abriste el día de hoy una vez y ya no ves nada, no está roto. Para
+volver a verla, abre la consola del navegador (F12 → Console) y ejecuta:
+
+```js
+localStorage.clear()
+```
+
+Luego recarga. Todos los regalos vuelven a estar "sin abrir".
+
+> **Si no ves ninguna animación, en ningún regalo:** revisa
+> *Ajustes del sistema → Accesibilidad → Pantalla → Reducir movimiento*. Si está
+> activado, la página respeta esa preferencia y abre las tarjetas al instante,
+> sin animación ni confeti. Es lo correcto para quien se marea con el
+> movimiento, pero si lo tienes puesto sin querer, no verás nada.
+
+---
+
 ## Notas
 
 - **Dónde se guarda lo abierto:** en el navegador de ella
@@ -142,5 +168,6 @@ push final**. Si no, ella verá las 25 casillas abiertas desde el primer día.
 |---|---|
 | `contenido.js` | **Lo único que editas:** mensajes, fotos y ajustes |
 | `index.html` | Estructura de la página |
-| `estilos.css` | Diseño: regalos, moños, nieve y la animación de apertura |
-| `app.js` | Lógica: fechas, candados, memoria de lo abierto |
+| `estilos.css` | Diseño: regalos, moños, nieve y los 3 segundos de apertura |
+| `app.js` | Lógica: fechas, candados, memoria de lo abierto, confeti |
+| `vendor/confetti.js` | Librería [canvas-confetti](https://github.com/catdad/canvas-confetti) v1.9.4 (ISC) |
