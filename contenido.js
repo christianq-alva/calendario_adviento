@@ -44,7 +44,7 @@ const DIAS = {
   // Foto sugerida: el lugar donde se conocieron, o la foto más antigua que tengas de ella.
   2: {
     titulo: "El día que te conocí",
-    mensaje: "Fue en [dónde fue], y no tenía ni idea de lo que acababa de pasar.\nMe acuerdo de [un detalle tonto: qué llevabas puesto, qué dijiste, qué estabas haciendo]. De todo lo que podría haber olvidado, eso se quedó.\nSi pudiera volver a ese día, no cambiaría nada. Solo me quedaría un rato más mirando.",
+    mensaje: "Vale por unos makis!!! porque ahí fue el primer lugar donde tuvimos nuestra primera cita oficial",
     foto: "",
   },
 
