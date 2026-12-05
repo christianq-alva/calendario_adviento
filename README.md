@@ -152,6 +152,28 @@ Luego recarga. Todos los regalos vuelven a estar "sin abrir".
 
 ---
 
+## Música en un día
+
+El día 5 lleva la canción. En `contenido.js`:
+
+```js
+musica: "https://www.youtube.com/watch?v=ko70cExuzZM",
+```
+
+Suena **solo el audio** (el reproductor es invisible), arranca al abrirse la
+tarjeta, se repite en bucle y **se corta al cerrarla**. Para ponerle música a
+otro día, copia esa línea dentro de ese día y cambia el enlace.
+
+Bajo el mensaje aparece un botón para silenciarla o volver a ponerla.
+
+**Sobre el autoplay:** en el ordenador suele arrancar sola, porque el clic en
+el regalo cuenta como permiso. **En iPhone casi nunca** — Safari lo bloquea. No
+es un fallo: en ese caso el botón pone "Poner nuestra canción" y con un toque
+suena. Si YouTube no responde, el botón pasa a ser un enlace para abrir la
+canción allí, en vez de quedarse cargando para siempre.
+
+---
+
 ## Notas
 
 - **Dónde se guarda lo abierto:** en el navegador de ella

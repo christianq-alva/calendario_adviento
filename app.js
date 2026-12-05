@@ -11,9 +11,9 @@
      Si quieres que salgan del 1 al 25 en orden, borra este array y deja [].  */
   var ORDEN = [7, 19, 3, 24, 11, 1, 16, 22, 5, 13, 9, 25, 2, 18, 6, 21, 14, 10, 23, 4, 17, 8, 20, 12, 15];
 
-  /* Tama\u00f1o de cada regalo (0 alto, 1 mediano, 2 bajo y ancho, 3 peque\u00f1o).
-     Tabla fija y deliberadamente irregular: con n %% 4 se repet\u00eda cada cuatro
-     casillas y la rejilla volv\u00eda a parecer un patr\u00f3n. */
+  /* Tamaño de cada regalo (0 alto, 1 mediano, 2 bajo y ancho, 3 pequeño).
+     Tabla fija y deliberadamente irregular: con n %% 4 se repetía cada cuatro
+     casillas y la rejilla volvía a parecer un patrón. */
   var TAMANOS = [1, 3, 0, 2, 1, 0, 3, 1, 2, 0,
                  1, 2, 3, 0, 1, 3, 2, 0, 1, 2,
                  0, 3, 1, 2, 0];
@@ -36,6 +36,11 @@
   var $mensaje   = document.getElementById("tarjetaMensaje");
   var $firma     = document.getElementById("tarjetaFirma");
   var $aviso     = document.getElementById("aviso");
+  var $musica    = document.getElementById("musica");
+  var $musicaBtn = document.getElementById("musicaBtn");
+  var $musicaTxt = document.getElementById("musicaTexto");
+  var $musicaIco = document.getElementById("musicaIcono");
+  var $musicaMar = document.getElementById("musicaMarco");
 
   var ultimoFoco = null;
   var timerAviso = null;
@@ -89,7 +94,7 @@
     }, 3200);
   }
 
-  /* Mo\u00f1o. En SVG porque a punta de border-radius sal\u00eda un bigote. */
+  /* Moño. En SVG porque a punta de border-radius salía un bigote. */
   function lazoSVG() {
     return '<svg class="mono" viewBox="0 0 100 48" aria-hidden="true">' +
       '<path class="aro" d="M50,38 C34,42 10,40 5,28 C1,17 16,9 30,16 C40,21 47,30 50,38 Z"/>' +
@@ -99,7 +104,7 @@
   }
 
   /* ---- Piezas del regalo ----------------------------------------------- */
-  /* Mo\u00f1o. En SVG porque a punta de border-radius sal\u00eda un bigote. */
+  /* Moño. En SVG porque a punta de border-radius salía un bigote. */
   function lazoSVG() {
     return '<svg class="mono" viewBox="0 0 100 48" aria-hidden="true">' +
       '<path class="aro" d="M50,38 C34,42 10,40 5,28 C1,17 16,9 30,16 C40,21 47,30 50,38 Z"/>' +
@@ -108,7 +113,7 @@
     '</svg>';
   }
 
-  /* Confeti con canvas-confetti (vendor/confetti.js). Si la librer\u00eda no
+  /* Confeti con canvas-confetti (vendor/confetti.js). Si la librería no
      cargara por lo que sea, la apertura sigue funcionando igual. */
   function lanzarConfeti(btn) {
     if (typeof window.confetti !== "function" || sinMovimiento()) return;
@@ -125,7 +130,7 @@
       origin: { x: x, y: y }, colors: colores, disableForReducedMotion: true
     });
 
-    /* Segundo, m\u00e1s abierto y m\u00e1s lento, para que no se apague de golpe. */
+    /* Segundo, más abierto y más lento, para que no se apague de golpe. */
     setTimeout(function () {
       window.confetti({
         particleCount: 45, spread: 120, startVelocity: 26, decay: .9,
@@ -184,7 +189,7 @@
 
       /* Inclinación mínima y papel de regalo, fijos por día: el mismo
          regalo se ve siempre igual, pero la rejilla no parece un cuadriculado. */
-      /* El papel se elige por POSICION en la rejilla, no por d\u00eda: as\u00ed dos
+      /* El papel se elige por POSICION en la rejilla, no por día: así dos
          regalos vecinos nunca acaban con el mismo color. */
       btn.dataset.papel = String(idx % 8);
       btn.dataset.tam = String(TAMANOS[n - 1]);
@@ -197,8 +202,8 @@
           '<span class="cuerpo"><span class="num">' + n + '</span></span>' +
           '<span class="luz"></span>' +
           '<span class="tapa"><span class="lazo">' + lazoSVG() + '</span></span>' +
-          (puedeAbrir ? '<span class="marca">\u2726</span>'
-                      : '<span class="candado">\ud83d\udd12</span>') +
+          (puedeAbrir ? '<span class="marca">✦</span>'
+                      : '<span class="candado">🔒</span>') +
         '</span>';
 
       btn.addEventListener("click", function () {
@@ -208,8 +213,8 @@
           btn.classList.add("sacudir");
           var faltan = diasQueFaltan(n);
           avisar(faltan === 1
-            ? "Paciencia, el regalo del " + n + " se abre ma\u00f1ana \u2744"
-            : "Todav\u00eda no \u2014 faltan " + faltan + " d\u00edas para el " + n + " de diciembre \u2744");
+            ? "Paciencia, el regalo del " + n + " se abre mañana ❄"
+            : "Todavía no — faltan " + faltan + " días para el " + n + " de diciembre ❄");
           return;
         }
 
@@ -258,10 +263,145 @@
     }
   }
 
+  /* ---- Música (YouTube, solo el sonido) --------------------------------
+     El reproductor es un iframe de 1x1 px: se oye pero no se ve. Se crea al
+     abrir la tarjeta y se destruye al cerrarla, así la canción nunca se queda
+     sonando por detrás.
+     ---------------------------------------------------------------------- */
+  var ytPlayer = null, seRindio = null;
+
+  /* Acepta watch?v=, youtu.be/, /embed/, /shorts/ o el ID pelado. */
+  function idDeYouTube(url) {
+    if (!url) return "";
+    var m = String(url).match(/(?:v=|\/embed\/|youtu\.be\/|\/shorts\/)([A-Za-z0-9_-]{11})/);
+    if (m) return m[1];
+    return /^[A-Za-z0-9_-]{11}$/.test(String(url).trim()) ? String(url).trim() : "";
+  }
+
+  function cargarAPIYouTube(cb) {
+    if (window.YT && window.YT.Player) { cb(); return; }
+    var previo = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function () {
+      if (typeof previo === "function") previo();
+      cb();
+    };
+    if (document.getElementById("yt-api")) return;   /* ya se está cargando */
+    var s = document.createElement("script");
+    s.id = "yt-api";
+    s.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(s);
+  }
+
+  function estadoMusica(texto, icono, sonando) {
+    $musicaTxt.textContent = texto;
+    $musicaIco.textContent = icono;
+    $musica.classList.toggle("sonando", !!sonando);
+  }
+
+  function modoEnlace(url) {
+    /* El reproductor quedó muerto: lo tiramos y dejamos solo el enlace. */
+    if (ytPlayer && typeof ytPlayer.destroy === "function") {
+      try { ytPlayer.destroy(); } catch (e) {}
+    }
+    ytPlayer = null;
+    $musicaMar.innerHTML = "";
+    estadoMusica("Abrir la canción en YouTube", "\u2197", false);
+    $musicaBtn.dataset.enlace = url;
+  }
+
+  /* Se cancela cuando el REPRODUCTOR avisa de que está listo, no cuando carga
+     la API: que el script cargue no significa que el vídeo vaya a sonar. */
+  function yaArranco() { clearTimeout(seRindio); seRindio = null; }
+
+  function ponerMusica(url) {
+    var id = idDeYouTube(url);
+    if (!id) return;
+
+    $musica.hidden = false;
+    estadoMusica("Cargando la canción\u2026", "\u266A", false);
+    $musicaMar.innerHTML = '<div id="ytHueco"></div>';
+
+    /* Sin conexión, con el vídeo caído o bloqueado por región, al menos
+       queda el enlace en vez de un "Cargando..." eterno. */
+    clearTimeout(seRindio);
+    seRindio = setTimeout(function () { modoEnlace(url); }, 8000);
+
+    cargarAPIYouTube(function () {
+      if (!document.getElementById("ytHueco")) return;   /* ya cerró la tarjeta */
+
+      ytPlayer = new window.YT.Player("ytHueco", {
+        host: "https://www.youtube-nocookie.com",
+        videoId: id,
+        /* Que el reproductor NAZCA pequeño. Por defecto la API crea un iframe
+           de 640x360 y recortar eso a 1px depende del compositor del navegador.
+           Pequeño pero no 1x1: algunos navegadores no arrancan un reproductor
+           de tamaño cero. Lo invisible lo pone el CSS de .musica-marco. */
+        width: 160,
+        height: 90,
+        playerVars: {
+          autoplay: 1, controls: 0, playsinline: 1,
+          rel: 0, modestbranding: 1,
+          loop: 1, playlist: id        /* loop necesita playlist con el mismo id */
+        },
+        events: {
+          onReady: function (e) {
+            yaArranco();
+            e.target.playVideo();
+            /* Si el navegador bloquea el autoplay (el iPhone casi siempre), el
+               estado se queda sin arrancar y hay que ofrecerle el botón. */
+            setTimeout(function () {
+              if (!ytPlayer || typeof ytPlayer.getPlayerState !== "function") return;
+              var st = ytPlayer.getPlayerState();
+              if (st !== window.YT.PlayerState.PLAYING &&
+                  st !== window.YT.PlayerState.BUFFERING) {
+                estadoMusica("Poner nuestra canción", "\u25B6", false);
+              }
+            }, 1400);
+          },
+          onStateChange: function (e) {
+            yaArranco();
+            var P = window.YT.PlayerState;
+            if (e.data === P.PLAYING || e.data === P.BUFFERING) {
+              estadoMusica("Silenciar la canción", "\u266A", true);
+            } else if (e.data === P.PAUSED || e.data === P.ENDED) {
+              estadoMusica("Poner nuestra canción", "\u25B6", false);
+            }
+          },
+          onError: function () { modoEnlace(url); }
+        }
+      });
+    });
+  }
+
+  function pararMusica() {
+    yaArranco();
+    if (ytPlayer && typeof ytPlayer.destroy === "function") {
+      try { ytPlayer.destroy(); } catch (e) {}
+    }
+    ytPlayer = null;
+    $musicaMar.innerHTML = "";
+    $musica.hidden = true;
+    $musica.classList.remove("sonando");
+    delete $musicaBtn.dataset.enlace;
+  }
+
+  $musicaBtn.addEventListener("click", function () {
+    if ($musicaBtn.dataset.enlace) {
+      window.open($musicaBtn.dataset.enlace, "_blank", "noopener");
+      return;
+    }
+    if (!ytPlayer || typeof ytPlayer.getPlayerState !== "function") return;
+    var P = window.YT.PlayerState, st = ytPlayer.getPlayerState();
+    if (st === P.PLAYING || st === P.BUFFERING) ytPlayer.pauseVideo();
+    else ytPlayer.playVideo();
+  });
+
   /* ---- Abrir una casilla ----------------------------------------------- */
   function abrir(n) {
     var datos = DIAS[n] || {};
     var yaEstaba = leerAbiertos().indexOf(n) !== -1;
+
+    pararMusica();   /* por si quedó algo de una tarjeta anterior */
 
     guardarAbierto(n);
     ultimoFoco = document.activeElement;
@@ -307,10 +447,13 @@
     document.body.style.overflow = "hidden";
     $cerrar.focus();
 
+    ponerMusica(datos.musica);
+
     if (!yaEstaba) pintar();   // refresca contador y estado de la casilla
   }
 
   function cerrarTarjeta() {
+    pararMusica();             /* que no siga sonando por detrás */
     $velo.hidden = true;
     document.body.style.overflow = "";
     $img.onerror = null;
@@ -357,7 +500,7 @@
   pintar();
   nevar();
 
-  /* Como los regalos est\u00e1n desordenados, el de hoy puede quedar en una fila
+  /* Como los regalos están desordenados, el de hoy puede quedar en una fila
      de abajo. Si no se ve al cargar, lo traemos al centro de la pantalla. */
   (function irAlDeHoy() {
     var hoyBtn = $rejilla.querySelector(".hoy");

@@ -67,6 +67,9 @@ const DIAS = {
     titulo: "Nuestra canción",
     mensaje: "The Fate of Ophelia.\nYa no la puedo escuchar en paz. Suena en cualquier lado y me manda directo a los primeros días qe empezamos a conocernos.\nMe arruinaste una canción perfectamente normal y te lo agradezco.",
     foto: "",
+    // Taylor Swift - The Fate of Ophelia (Official Music Video).
+    // Canal oficial de Taylor Swift, verificado. Suena sin que se vea el vídeo.
+    musica: "https://www.youtube.com/watch?v=ko70cExuzZM",
   },
 
   // Foto sugerida: sus manos juntas. Es de las fotos que mejor envejecen.
