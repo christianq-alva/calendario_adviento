@@ -65,7 +65,7 @@ const DIAS = {
   // Foto sugerida: una captura de la canción en Spotify, o de los dos en el sitio donde la escucharon.
   5: {
     titulo: "Nuestra canción",
-    mensaje: "[Nombre de la canción].\nYa no la puedo escuchar en paz. Suena en cualquier lado y me manda directo a [dónde los lleva: ese carro, esa noche, esa habitación].\nMe arruinaste una canción perfectamente normal y te lo agradezco.",
+    mensaje: "The Fate of Ophelia.\nYa no la puedo escuchar en paz. Suena en cualquier lado y me manda directo a los primeros días qe empezamos a conocernos.\nMe arruinaste una canción perfectamente normal y te lo agradezco.",
     foto: "",
   },
 
