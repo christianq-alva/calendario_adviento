@@ -174,6 +174,36 @@ canción allí, en vez de quedarse cargando para siempre.
 
 ---
 
+## Contador y efectos
+
+El día 11 lleva dos extras. Ambos son opcionales y se activan por día en
+`contenido.js`.
+
+**Lluvia de flores** en vez del confeti dorado:
+
+```js
+efecto: "flores",
+```
+
+**Contador en vivo**, con meses, días, horas, minutos y segundos. Corre
+mientras la tarjeta está abierta y se para al cerrarla:
+
+```js
+contador: {
+  desde: "2025-10-11T00:00",
+  titulo: "Llevamos juntos",
+},
+```
+
+> **Cambia la hora.** Ahora está a medianoche (`T00:00`). Los minutos y los
+> segundos solo significan algo si pones la hora real. Si fue a las ocho y
+> media de la tarde, escribe `"2025-10-11T20:30"`.
+
+Los meses se cuentan por calendario, no dividiendo entre 30 días: el "14 meses"
+cae exacto el día 11 de cada mes, que es de lo que se trata.
+
+---
+
 ## Notas
 
 - **Dónde se guarda lo abierto:** en el navegador de ella

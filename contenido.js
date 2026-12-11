@@ -96,22 +96,30 @@ const DIAS = {
   // Foto sugerida: el sitio. Aunque sea un parque feo o una banca cualquiera.
   9: {
     titulo: "Nuestro lugar",
-    mensaje: "[El sitio].\nPara el resto del mundo no es nada. Para nosotros es el lugar donde [qué pasó ahí].\nMe gusta que tengamos sitios así. Lugares normales que nadie sabe que son nuestros.",
+    mensaje: "La Morochita.\nPara el resto del mundo no es nada. Para nosotros es el lugar donde resolvemos nuestros conflictos y terminamos con un dulce sabor a confianza y amor.\nMe gusta que tengamos sitios así. Lugares normales que nadie sabe que son nuestros.",
     foto: "",
   },
 
   // Foto sugerida: una robada, de esas en las que ella no sabía que le tomabas foto.
   10: {
     titulo: "Tus costumbres",
-    mensaje: "Hoy la lista de cosas que haces y que crees que nadie nota:\n[Una]. [Dos]. [Tres].\nLas tengo todas fichadas. Son mi parte favorita de vivir cerca de ti.",
+    mensaje: "Hoy la lista de cosas que haces y que crees que nadie nota: 1. Sonrerir mucho (eso me gusta de ti) 2. Ser muy amable con todas las personas sin importar el problema que hayan tenido 3. Ser la chicas mas tierna de mundo.\nLas tengo todas fichadas. Son mi parte favorita de vivir cerca de ti.",
     foto: "",
   },
 
   // Foto sugerida: una tuya, o de los dos, de antes de estar juntos.
   11: {
-    titulo: "Lo que cambiaste en mí",
-    mensaje: "Yo antes era bastante [cómo eras: cerrado, desordenado, incapaz de hablar de lo que sentía].\nNo me cambiaste a la fuerza ni me pediste que fuera otro. Simplemente estar contigo me fue sacando lo mejor sin que me diera cuenta.\nMe caigo mejor desde que estoy contigo. Eso no es poca cosa.",
-    foto: "",
+    titulo: "Al fin llegoooo el 11 de diciembre, y con él, el día de la carta que más me costó escribir",
+    mensaje: "Yo antes era bastante cerrado.\nNo me cambiaste a la fuerza ni me pediste que fuera otro. Simplemente estar contigo me fue sacando lo mejor sin que me diera cuenta.\nMe caigo mejor desde que estoy contigo. Eso no es poca cosa.",
+    foto: "fotos/11.jpg",
+    // En vez del confeti dorado, una lluvia de flores.
+    efecto: "flores",
+    // Contador en vivo. IMPORTANTE: cambia la hora (ahora está a medianoche)
+    // por la que fue de verdad, o los minutos y segundos no significan nada.
+    contador: {
+      desde: "2025-10-11T00:00",
+      titulo: "Llevamos juntos",
+    },
   },
 
   // Foto sugerida: una de después, cuando ya habían salido de eso.

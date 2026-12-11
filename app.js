@@ -36,6 +36,10 @@
   var $mensaje   = document.getElementById("tarjetaMensaje");
   var $firma     = document.getElementById("tarjetaFirma");
   var $aviso     = document.getElementById("aviso");
+  var $juntos    = document.getElementById("juntos");
+  var $juntosTit = document.getElementById("juntosTitulo");
+  var $juntosCif = document.getElementById("juntosCifras");
+  var $juntosDes = document.getElementById("juntosDesde");
   var $musica    = document.getElementById("musica");
   var $musicaBtn = document.getElementById("musicaBtn");
   var $musicaTxt = document.getElementById("musicaTexto");
@@ -115,19 +119,31 @@
 
   /* Confeti con canvas-confetti (vendor/confetti.js). Si la librería no
      cargara por lo que sea, la apertura sigue funcionando igual. */
-  function lanzarConfeti(btn) {
+  function mezcla(a, b) {
+    var r = {}, k;
+    for (k in a) if (Object.prototype.hasOwnProperty.call(a, k)) r[k] = a[k];
+    for (k in b) if (Object.prototype.hasOwnProperty.call(b, k)) r[k] = b[k];
+    return r;
+  }
+
+  function lanzarConfeti(btn, efecto) {
     if (typeof window.confetti !== "function" || sinMovimiento()) return;
 
     var r = btn.getBoundingClientRect();
-    var x = (r.left + r.width / 2) / window.innerWidth;
-    var y = (r.top + r.height * 0.42) / window.innerHeight;
+    var origen = {
+      x: (r.left + r.width / 2) / window.innerWidth,
+      y: (r.top + r.height * 0.42) / window.innerHeight
+    };
+
+    if (efecto === "flores") { lluviaDeFlores(origen); return; }
+
     var colores = ["#e8cd96", "#f7e8c6", "#9b2b37", "#1f5342", "#ecdcb8", "#c96a3e"];
 
     /* Primer chorro: sale de la caja hacia arriba. */
     window.confetti({
       particleCount: 85, spread: 62, startVelocity: 46, decay: .92,
       gravity: .95, scalar: .95, ticks: 200,
-      origin: { x: x, y: y }, colors: colores, disableForReducedMotion: true
+      origin: origen, colors: colores, disableForReducedMotion: true
     });
 
     /* Segundo, más abierto y más lento, para que no se apague de golpe. */
@@ -135,9 +151,51 @@
       window.confetti({
         particleCount: 45, spread: 120, startVelocity: 26, decay: .9,
         gravity: .8, scalar: .72, ticks: 190,
-        origin: { x: x, y: y }, colors: colores, disableForReducedMotion: true
+        origin: origen, colors: colores, disableForReducedMotion: true
       });
     }, 260);
+  }
+
+  /* Flores en vez de confeti. Caen despacio y con deriva, como pétalos:
+     poca gravedad, mucha duración y velocidad de salida baja. */
+  function lluviaDeFlores(origen) {
+    var flores = [];
+    try {
+      /* shapeFromText existe desde canvas-confetti 1.6. Si no estuviera,
+         caemos a confeti redondo de colores de flor y no se rompe nada. */
+      if (typeof window.confetti.shapeFromText === "function") {
+        flores = ["\uD83C\uDF38", "\uD83C\uDF37", "\uD83C\uDF39", "\uD83C\uDF3C"].map(function (e) {
+          return window.confetti.shapeFromText({ text: e, scalar: 2.4 });
+        });
+      }
+    } catch (e) { flores = []; }
+
+    var hayFlores = flores.length > 0;
+    var base = {
+      origin: origen,
+      disableForReducedMotion: true,
+      flat: hayFlores,                      /* los emoji no deben voltearse */
+      scalar: hayFlores ? 2.4 : 1.1
+    };
+    if (hayFlores) base.shapes = flores;
+    else base.colors = ["#f6b8cd", "#e98aa8", "#f7e8c6", "#d9f0d2", "#c96a9b"];
+
+    /* Estallido inicial, al saltar la tapa. */
+    window.confetti(mezcla(base, {
+      particleCount: 30, spread: 95, startVelocity: 38,
+      gravity: .55, decay: .93, ticks: 340
+    }));
+
+    /* Y luego tres tandas que bajan flotando y se abren hacia los lados. */
+    [240, 520, 840].forEach(function (retraso, i) {
+      setTimeout(function () {
+        window.confetti(mezcla(base, {
+          particleCount: 14, spread: 150, startVelocity: 13 + i * 4,
+          gravity: .28, decay: .94, ticks: 460,
+          drift: i % 2 ? 0.8 : -0.8
+        }));
+      }, retraso);
+    });
   }
 
   function sinMovimiento() {
@@ -223,7 +281,7 @@
 
         /* Primera vez: 3 segundos de apertura antes de la tarjeta. */
         btn.classList.add("abriendo");
-        setTimeout(function () { lanzarConfeti(btn); }, 1700);  /* al saltar la tapa */
+        setTimeout(function () { lanzarConfeti(btn, (DIAS[n] || {}).efecto); }, 1700);  /* al saltar la tapa */
         setTimeout(function () { abrir(n); }, 2550);
       });
 
@@ -396,12 +454,104 @@
     else ytPlayer.playVideo();
   });
 
+  /* ---- Contador en vivo ------------------------------------------------
+     Meses, días, horas, minutos y segundos desde una fecha. Se actualiza
+     cada segundo mientras la tarjeta está abierta.
+     ---------------------------------------------------------------------- */
+  var ticTac = null;
+
+  var MESES_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
+                  "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+  /* Parseo a mano en vez de new Date(cadena): así es hora LOCAL en todos los
+     navegadores. Safari era especialmente caprichoso con los formatos. */
+  function fechaDesde(txt) {
+    var m = String(txt).match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+    if (!m) return null;
+    var f = new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+    return isNaN(f.getTime()) ? null : f;
+  }
+
+  /* Suma meses sin que se desborde el día: si el 31 no existe en el mes
+     destino, se queda en el último día de ese mes. */
+  function sumarMeses(fecha, n) {
+    var dia = fecha.getDate();
+    var d = new Date(fecha.getTime());
+    d.setDate(1);
+    d.setMonth(d.getMonth() + n);
+    var ultimo = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    d.setDate(Math.min(dia, ultimo));
+    return d;
+  }
+
+  function desglosar(desde, ahora) {
+    /* Los meses se cuentan por calendario, no dividiendo por 30 días:
+       "14 meses" tiene que caer exactamente el día 11 de cada mes. */
+    var meses = (ahora.getFullYear() - desde.getFullYear()) * 12 +
+                (ahora.getMonth() - desde.getMonth());
+    if (meses < 0) meses = 0;
+    var marca = sumarMeses(desde, meses);
+    if (marca > ahora) { meses = Math.max(0, meses - 1); marca = sumarMeses(desde, meses); }
+
+    var resto = ahora - marca;
+    var dias  = Math.floor(resto / 86400000); resto -= dias * 86400000;
+    var horas = Math.floor(resto / 3600000);  resto -= horas * 3600000;
+    var mins  = Math.floor(resto / 60000);    resto -= mins * 60000;
+    var segs  = Math.floor(resto / 1000);
+    return { meses: meses, dias: dias, horas: horas, mins: mins, segs: segs };
+  }
+
+  function plural(n, uno, varios) { return n === 1 ? uno : varios; }
+
+  function pintarContador(desde) {
+    var t = desglosar(desde, new Date());
+    var celdas = [
+      [t.meses, plural(t.meses, "mes", "meses")],
+      [t.dias,  plural(t.dias, "día", "días")],
+      [t.horas, plural(t.horas, "hora", "horas")],
+      [t.mins,  "min"],
+      [t.segs,  "seg"]
+    ];
+    var html = "";
+    for (var i = 0; i < celdas.length; i++) {
+      html += '<div class="juntos-celda">' +
+                '<span class="juntos-num">' + celdas[i][0] + '</span>' +
+                '<span class="juntos-eti">' + celdas[i][1] + '</span>' +
+              '</div>';
+    }
+    $juntosCif.innerHTML = html;
+  }
+
+  function ponerContador(cfg) {
+    if (!cfg || !cfg.desde) return;
+    var desde = fechaDesde(cfg.desde);
+    if (!desde) return;
+    if (desde > new Date()) return;          /* fecha en el futuro: no tiene sentido */
+
+    $juntosTit.textContent = cfg.titulo || "Llevamos juntos";
+    $juntosDes.textContent = "desde el " + desde.getDate() + " de " +
+                             MESES_ES[desde.getMonth()] + " de " + desde.getFullYear();
+    pintarContador(desde);
+    $juntos.hidden = false;
+
+    clearInterval(ticTac);
+    ticTac = setInterval(function () { pintarContador(desde); }, 1000);
+  }
+
+  function pararContador() {
+    clearInterval(ticTac);
+    ticTac = null;
+    $juntos.hidden = true;
+    $juntosCif.innerHTML = "";
+  }
+
   /* ---- Abrir una casilla ----------------------------------------------- */
   function abrir(n) {
     var datos = DIAS[n] || {};
     var yaEstaba = leerAbiertos().indexOf(n) !== -1;
 
-    pararMusica();   /* por si quedó algo de una tarjeta anterior */
+    pararMusica();     /* por si quedó algo de una tarjeta anterior */
+    pararContador();
 
     guardarAbierto(n);
     ultimoFoco = document.activeElement;
@@ -428,7 +578,13 @@
     /* Foto, si hay. Si el enlace falla, la tarjeta se queda sin foto. */
     if (datos.foto) {
       $img.alt = datos.titulo || ("Foto del " + n + " de diciembre");
+      $foto.classList.remove("vertical");
       $img.onerror = function () { $foto.hidden = true; };
+      /* Una foto vertical recortada a lo ancho deja a la gente sin cabeza,
+         así que se marca y el CSS la muestra entera. */
+      $img.onload = function () {
+        $foto.classList.toggle("vertical", this.naturalHeight > this.naturalWidth);
+      };
       $img.src = datos.foto;
       $foto.hidden = false;
     } else {
@@ -447,6 +603,7 @@
     document.body.style.overflow = "hidden";
     $cerrar.focus();
 
+    ponerContador(datos.contador);
     ponerMusica(datos.musica);
 
     if (!yaEstaba) pintar();   // refresca contador y estado de la casilla
@@ -454,9 +611,11 @@
 
   function cerrarTarjeta() {
     pararMusica();             /* que no siga sonando por detrás */
+    pararContador();           /* y que no siga corriendo el intervalo */
     $velo.hidden = true;
     document.body.style.overflow = "";
     $img.onerror = null;
+    $img.onload = null;
     if (ultimoFoco && document.contains(ultimoFoco)) {
       ultimoFoco.focus();
     } else {
